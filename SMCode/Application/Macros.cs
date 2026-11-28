@@ -69,7 +69,7 @@ namespace SMCodeSystem
         /// <summary>Return next macro in value and related macro name, or -1 if not found.</summary>
         public int FindMacro(string _Value, ref string _Macro, int _Start = 0)
         {
-            int r = -1, j;
+            int r = -1, l, j;
             _Macro = "";
             if (_Value != null)
             {
@@ -81,7 +81,13 @@ namespace SMCodeSystem
                         j = _Value.IndexOf(MacroSuffix, r + MacroPrefix.Length);
                         if (j > -1)
                         {
-                            _Macro = _Value.Substring(r + MacroPrefix.Length, j - r - MacroPrefix.Length);
+                            l = j - r - MacroPrefix.Length;
+                            if ((l > 0) && (l < 64))
+                            {
+                                _Macro = _Value.Substring(r + MacroPrefix.Length, l);
+                                if (_Macro.IndexOf(' ') > -1) _Macro = "";
+                            }
+                            if (_Macro.Length < 1) r = FindMacro(_Value, ref _Macro, j);
                         }
                         else r = -1;
                     }
