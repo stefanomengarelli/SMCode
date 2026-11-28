@@ -1,8 +1,8 @@
 /*  ===========================================================================
  *  
  *  File:       Conversion.cs
- *  Version:    2.1.0
- *  Date:       April 2026
+ *  Version:    2.4.4
+ *  Date:       November 2026
  *  Author:     Stefano Mengarelli  
  *  E-mail:     info@stefanomengarelli.it
  *  
@@ -367,6 +367,18 @@ namespace SMCodeSystem
             else if (_Value == DBNull.Value) return null;
             else if (_Value is string) return Base64DecodeBytes(_Value.ToString());
             else return (byte[])_Value;
+        }
+
+        /// <summary>Return bytes array from string passed with encoding.</summary>
+        public byte[] ToBytes(string _Value, Encoding _Encoding = null)
+        {
+            if (_Value == null) return null;
+            else if (_Value.Length < 1) return null;
+            else
+            {
+                if (_Encoding == null) _Encoding = TextEncoding;
+                return _Encoding.GetBytes(_Value);
+            }
         }
 
         /// <summary>Return char representing object value or default value if null.</summary>

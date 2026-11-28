@@ -1,8 +1,8 @@
 /*  ===========================================================================
  *  
  *  File:       SMIni.cs
- *  Version:    2.1.1
- *  Date:       April 2026
+ *  Version:    2.4.4.0
+ *  Date:       November 2026
  *  Author:     Stefano Mengarelli  
  *  E-mail:     info@stefanomengarelli.it
  *  
@@ -191,7 +191,7 @@ namespace SMCodeSystem
             SM.Error();
             if (SM.FileExists(_FileName))
             {
-                if (_FileName.EndsWith(".zip", StringComparison.OrdinalIgnoreCase)) 
+                if (_FileName.EndsWith(".ini.zip", StringComparison.OrdinalIgnoreCase)) 
                 {
                     if (SM.UnZipBytes(_FileName, SM.FileNameWithoutExt(_FileName), ref b, _Password, null))
                     {
@@ -263,7 +263,17 @@ namespace SMCodeSystem
         {
             if (SM.FolderExists(SM.FilePath(_FileName)))
             {
-                if (SM.SaveString(_FileName, this.ToString(), TextEncoding, SM.FileRetries))
+                if (_FileName.EndsWith(".ini.zip", StringComparison.OrdinalIgnoreCase))
+                {
+                    //if (SM.UnZipBytes(_FileName, SM.FileNameWithoutExt(_FileName), ref b, _Password, null))
+                    //{
+                    //    FromString(SM.ToStr(b));
+                    //}
+                    SM.ZipBytes(_FileName, SM.FileNameWithoutExt(_FileName), SM.ToBytes(this.ToString()), Password, null, SMZipEncryption.AES256);
+                    Changed = false;
+                    return true;
+                }
+                else if (SM.SaveString(_FileName, this.ToString(), TextEncoding, SM.FileRetries))
                 {
                     Changed = false;
                     return true;
