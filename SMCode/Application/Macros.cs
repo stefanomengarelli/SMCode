@@ -66,6 +66,30 @@ namespace SMCodeSystem
          *  ===================================================================
          */
 
+        /// <summary>Return next macro in value and related macro name, or -1 if not found.</summary>
+        public int FindMacro(string _Value, ref string _Macro, int _Start = 0)
+        {
+            int r = -1, j;
+            _Macro = "";
+            if (_Value != null)
+            {
+                if (_Value.Length > 0)
+                {
+                    r = _Value.IndexOf(MacroPrefix, _Start);
+                    if (r > -1)
+                    {
+                        j = _Value.IndexOf(MacroSuffix, r + MacroPrefix.Length);
+                        if (j > -1)
+                        {
+                            _Macro = _Value.Substring(r + MacroPrefix.Length, j - r - MacroPrefix.Length);
+                        }
+                        else r = -1;
+                    }
+                }
+            }
+            return r;
+        }
+
         /// <summary>Return true if value contains macros, false otherwise.</summary>
         public bool HasMacros(string _Value)
         {
