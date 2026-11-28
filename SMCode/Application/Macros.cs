@@ -46,6 +46,9 @@ namespace SMCodeSystem
         /// <summary>Get or set macro ignore case mode.</summary>
         public bool MacroIgnoreCase { get; set; } = true;
 
+        /// <summary>Get or set macro max length (default 64).</summary>
+        public int MacroMaxLength { get; set; } = 64;
+
         /// <summary>Get or set macro prefix (default %%).</summary>
         public string MacroPrefix { get; set; } = "%%";
 
@@ -82,7 +85,7 @@ namespace SMCodeSystem
                         if (j > -1)
                         {
                             l = j - r - MacroPrefix.Length;
-                            if ((l > 0) && (l < 64))
+                            if ((l > 0) && (l <= MacroMaxLength))
                             {
                                 _Macro = _Value.Substring(r + MacroPrefix.Length, l);
                                 if (_Macro.IndexOf(' ') > -1) _Macro = "";
