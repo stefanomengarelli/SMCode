@@ -301,8 +301,8 @@ namespace SMCodeSystem
         /// <param name="_FileRetries">Retries if fails (if omitted default will be assumed).</param>
         private bool ZipSave(ZipFile _Zip, string _ZipFileName, int _FileRetries = -1)
         {
-            bool rslt = false;
-            if (_FileRetries < 1) _FileRetries = SM.FileRetries;
+            bool rslt = false, mr = false;
+            if (_FileRetries < 1) _FileRetries = FileRetries;
             if (_Zip != null)
             {
                 while (!rslt && (_FileRetries > 0))
@@ -317,7 +317,11 @@ namespace SMCodeSystem
                     {
                         rslt = false;
                         if (_FileRetries < 1) Error(ex);
-                        else Wait(SM.FileRetriesDelay, true);
+                        else
+                        {
+                            if (!mr) mr = MemoryRelease(true);
+                            Wait(FileRetriesDelay, true);
+                        }
                     }
                 }
             }

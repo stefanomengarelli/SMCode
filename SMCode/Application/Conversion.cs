@@ -370,7 +370,7 @@ namespace SMCodeSystem
         }
 
         /// <summary>Return bytes array from string passed with encoding.</summary>
-        public byte[] ToBytes(string _Value, Encoding _Encoding = null)
+        public byte[] ToBytes(string _Value, Encoding _Encoding)
         {
             if (_Value == null) return null;
             else if (_Value.Length < 1) return null;

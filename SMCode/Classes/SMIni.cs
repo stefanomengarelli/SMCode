@@ -265,11 +265,14 @@ namespace SMCodeSystem
             {
                 if (_FileName.EndsWith(".ini.zip", StringComparison.OrdinalIgnoreCase))
                 {
-                    //if (SM.UnZipBytes(_FileName, SM.FileNameWithoutExt(_FileName), ref b, _Password, null))
-                    //{
-                    //    FromString(SM.ToStr(b));
-                    //}
-                    SM.ZipBytes(_FileName, SM.FileNameWithoutExt(_FileName), SM.ToBytes(this.ToString()), Password, null, SMZipEncryption.AES256);
+                    SM.ZipBytes(
+                        _FileName, 
+                        SM.FileNameWithoutExt(_FileName), 
+                        SM.ToBytes(SM.ToStr(Lines, false), TextEncoding), 
+                        Password, 
+                        null, 
+                        SMZipEncryption.AES256
+                        );
                     Changed = false;
                     return true;
                 }
