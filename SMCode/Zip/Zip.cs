@@ -1,8 +1,8 @@
 /*  ===========================================================================
  *  
  *  File:       Zip
- *  Version:    2.1.2.0
- *  Date:       May 2026
+ *  Version:    2.4.4.0
+ *  Date:       November 2026
  *  Author:     Stefano Mengarelli  
  *  E-mail:     info@stefanomengarelli.it
  *  
@@ -113,24 +113,24 @@ namespace SMCodeSystem
         /// <param name="_ZipFileName">The name of the zip file to create.</param>
         /// <param name="_EntryName">The name of the entry to add to the zip file.</param>
         /// <param name="_Data">The data to compress.</param>
-        /// <param name="_PassWord">The password for encryption.</param>
+        /// <param name="_Password">The password for encryption.</param>
         /// <param name="_ZipProgressFunction">The progress function for zip operations.</param>
         /// <param name="_ZipEncryption">The encryption method to use.</param>
         /// <returns>True if the operation succeeds, otherwise false.</returns>
-        public bool ZipBytes(string _ZipFileName, string _EntryName, byte[] _Data, string _PassWord,
+        public bool ZipBytes(string _ZipFileName, string _EntryName, byte[] _Data, string _Password,
             SMOnProgress _ZipProgressFunction, SMZipEncryption _ZipEncryption)
         {
             bool rslt = false;
             ZipFile zip = null;
             try
             {
-                _PassWord = _PassWord.Trim();
+                _Password = ToStr(_Password).Trim();
                 zip = new ZipFile();
                 ZipErrorClear(zip);
                 zip.ParallelDeflateThreshold = -1;
-                if (_PassWord.Length > 0)
+                if (_Password.Length > 0)
                 {
-                    zip.Password = _PassWord;
+                    zip.Password = _Password;
                     if (_ZipEncryption == SMZipEncryption.AES256) zip.Encryption = EncryptionAlgorithm.WinZipAes256;
                     else if (_ZipEncryption == SMZipEncryption.AES128) zip.Encryption = EncryptionAlgorithm.WinZipAes128;
                     else zip.Encryption = EncryptionAlgorithm.PkzipWeak;
@@ -171,7 +171,7 @@ namespace SMCodeSystem
             ZipFile zip = null;
             try
             {
-                _Password = _Password.Trim();
+                _Password = ToStr(_Password).Trim();
                 zip = new ZipFile();
                 ZipErrorClear(zip);
                 zip.ParallelDeflateThreshold = -1;
@@ -218,7 +218,7 @@ namespace SMCodeSystem
             ZipFile zip = null;
             try
             {
-                _Password = _Password.Trim();
+                _Password = ToStr(_Password).Trim();
                 zip = new ZipFile();
                 ZipErrorClear(zip);
                 zip.ParallelDeflateThreshold = -1;
@@ -265,7 +265,7 @@ namespace SMCodeSystem
             ZipFile zip = null;
             try
             {
-                _Password = _Password.Trim();
+                _Password = ToStr(_Password).Trim();
                 zip = new ZipFile();
                 ZipErrorClear(zip);
                 zip.ParallelDeflateThreshold = -1;
@@ -362,6 +362,7 @@ namespace SMCodeSystem
                 {
                     FileDelete(Combine(_DirPath, _ZipEntry.FileName, "") + ".tmp");
                     FileDelete(Combine(_DirPath, _ZipEntry.FileName, ""));
+                    _Password = ToStr(_Password).Trim();
                     if (_Password.Length > 0)
                     {
                         _ZipEntry.ExtractWithPassword(_DirPath, ExtractExistingFileAction.OverwriteSilently, _Password);
@@ -399,7 +400,7 @@ namespace SMCodeSystem
             MemoryStream stream;
             try
             {
-                _Password = _Password.Trim();
+                _Password = ToStr(_Password).Trim();
                 zip = Ionic.Zip.ZipFile.Read(_ZipFileName);
                 ZipErrorClear(zip);
                 if (_ZipProgressFunction != null)
@@ -441,7 +442,6 @@ namespace SMCodeSystem
             ZipFile zip = null;
             try
             {
-                _Password = _Password.Trim();
                 zip = Ionic.Zip.ZipFile.Read(_ZipFileName);
                 ZipErrorClear(zip);
                 if (_ZipProgressFunction != null)
@@ -482,7 +482,6 @@ namespace SMCodeSystem
             ZipFile zip = null;
             try
             {
-                _Password = _Password.Trim();
                 zip = Ionic.Zip.ZipFile.Read(_ZipFileName);
                 ZipErrorClear(zip);
                 if (_ZipProgressFunction != null)
@@ -522,7 +521,6 @@ namespace SMCodeSystem
             {
                 try
                 {
-                    _PassWord = _PassWord.Trim();
                     zip = Ionic.Zip.ZipFile.Read(_ZipFileName);
                     ZipErrorClear(zip);
                     if (_ZipProgressFunction != null)
@@ -578,7 +576,7 @@ namespace SMCodeSystem
             {
                 if ((_ZipStream != null) && (_EntryName.Trim().Length > 0))
                 {
-                    _Password = _Password.Trim();
+                    _Password = ToStr(_Password).Trim();
                     zip = Ionic.Zip.ZipFile.Read(_ZipStream);
                     ZipErrorClear(zip);
                     if (_ZipProgressFunction != null)

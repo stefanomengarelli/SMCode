@@ -180,6 +180,7 @@ namespace SMCodeSystem
         /// encrypted INI files can be specified. Return true if succeed.</summary>
         public bool Load(string _FileName, string _Password = null)
         {
+            byte[] b = null;
             _FileName = _FileName.Trim();
             if (SM.Empty(_FileName))
             {
@@ -188,7 +189,17 @@ namespace SMCodeSystem
             if (!SM.Empty(_Password)) Password = _Password;
             this.Clear();
             SM.Error();
-            if (SM.FileExists(_FileName)) FromString(SM.LoadString(_FileName, TextEncoding, SM.FileRetries));
+            if (SM.FileExists(_FileName))
+            {
+                if (_FileName.EndsWith(".zip", StringComparison.OrdinalIgnoreCase)) 
+                {
+                    if (SM.UnZipBytes(_FileName, SM.FileNameWithoutExt(_FileName), ref b, _Password, null))
+                    {
+                        FromString(SM.ToStr(b));
+                    }
+                }
+                else FromString(SM.LoadString(_FileName, TextEncoding, SM.FileRetries));
+            }
             Path = _FileName;
             Changed = false;
             return !SM.IsError;
