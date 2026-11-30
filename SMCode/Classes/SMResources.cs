@@ -1,8 +1,8 @@
 /*  ===========================================================================
  *  
  *  File:       SMResources.cs
- *  Version:    2.4.0
- *  Date:       August 2026
+ *  Version:    2.4.4
+ *  Date:       November 2026
  *  Author:     Stefano Mengarelli  
  *  E-mail:     info@stefanomengarelli.it
  *  
@@ -135,7 +135,7 @@ namespace SMCodeSystem
         }
 
         /// <summary>Return byte array from cache or resource file paths, corresponding to resource path.</summary>
-        public SMResource Get(string _ResourcePath, bool _ExtractMacroTopics = false)
+        public SMResource Get(string _ResourcePath)
         {
             int i, j;
             bool zipEligible;
@@ -228,7 +228,6 @@ namespace SMCodeSystem
                             rslt = new SMResource(SM);
                             rslt.Key = _ResourcePath;
                             rslt.Stream = stream;
-                            if (_ExtractMacroTopics) rslt.Macros.FromMacros(rslt.GetText());
                             Resources.Add(_ResourcePath, "", rslt);
                         }
                     }
@@ -241,15 +240,15 @@ namespace SMCodeSystem
         /// <summary>Return byte array from cache or embedded zip resource file, corresponding to resource path.</summary>
         public byte[] GetBytes(string _ResourcePath)
         {
-            SMResource resource = Get(_ResourcePath, false);
+            SMResource resource = Get(_ResourcePath);
             if (resource != null) return resource.GetBytes();
             else return null;
         }
 
         /// <summary>Return text from cache or embedded zip resource file, corresponding to resource path.</summary>
-        public string GetText(string _ResourcePath, bool _ExtractMacroTopics = true)
+        public string GetText(string _ResourcePath)
         {
-            SMResource resource = Get(_ResourcePath, _ExtractMacroTopics);
+            SMResource resource = Get(_ResourcePath);
             if (resource != null) return resource.GetText();
             else return null;
         }

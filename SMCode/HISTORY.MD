@@ -5,6 +5,8 @@ SMCode - HISTORY
 ----------------------
 - implemented ini zipped files management on SMIni class;
 - implemented Macros() method on SMDataset class;
+- macro parsing optimization;
+- removed macro topics management;
 
 2.4.3 dated 29-10-2026
 ----------------------

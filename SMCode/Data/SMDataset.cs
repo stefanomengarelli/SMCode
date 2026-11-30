@@ -1,8 +1,8 @@
 /*  ===========================================================================
  *  
  *  File:       SMDataset.cs
- *  Version:    2.4.3
- *  Date:       October 2026
+ *  Version:    2.4.4
+ *  Date:       November 2026
  *  Author:     Stefano Mengarelli  
  *  E-mail:     info@stefanomengarelli.it
  *  
@@ -1544,13 +1544,14 @@ namespace SMCodeSystem
         }
 
         /// <summary>Return dictionary with macros related to current active record. If null is passed as dictionary a new dictionary will be created.</summary>
-        public SMDictionary Macros(SMDictionary _Macros = null, bool _IncludeBlobMacros = false)
+        public SMDictionary Macros(SMDictionary _Macros = null, bool _IncludeBlobMacros = false, bool _IncludeDatabaseMacros = true, bool _IncludeSystemMacros = true)
         {
             int i;
-            if (_Macros == null) _Macros = new SMDictionary(SM);
+            if (_IncludeDatabaseMacros) _Macros = SM.Macros(Database, _IncludeSystemMacros);
+            else _Macros = SM.Macros(_IncludeSystemMacros);
             for (i = 0; i < Columns.Count; i++)
             {
-                _Macros.Add(Columns[i].ColumnName, FieldMacro(i, _IncludeBlobMacros));
+                _Macros.Set(Columns[i].ColumnName, FieldMacro(i, _IncludeBlobMacros));
             }
             return _Macros;
         }
