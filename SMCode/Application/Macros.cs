@@ -343,6 +343,15 @@ namespace SMCodeSystem
             else return "";
         }
 
+        /// <summary></summary>
+        public string ParseMacro(string _Value, SMDictionary _Macros = null, SMDataset _Dataset = null, string[] _Values = null)
+        {
+            if (_Macros == null) _Macros = Macros();
+            if (_Dataset != null)
+            {
+            }
+        }
+
         #endregion
 
         /* */

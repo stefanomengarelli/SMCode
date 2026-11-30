@@ -4,6 +4,7 @@ SMCode - HISTORY
 2.4.4 dated 28-11-2026
 ----------------------
 - implemented ini zipped files management on SMIni class;
+- implemented Macros() method on SMDataset class;
 
 2.4.3 dated 29-10-2026
 ----------------------
