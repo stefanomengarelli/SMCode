@@ -7,6 +7,7 @@ SMCode - HISTORY
 - implemented Macros() method on SMDataset class;
 - macro parsing optimization;
 - removed macro topics management;
+- added Valued() method to SMCode class;
 
 2.4.3 dated 29-10-2026
 ----------------------

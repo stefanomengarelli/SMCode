@@ -218,7 +218,7 @@ namespace SMCodeSystem
             else return "";
         }
 
-        /// <summary></summary>
+        /// <summary>Return value with macros replacement.</summary>
         public string ParseMacro(string _Value, SMDictionary _Macros = null, SMDataset _Dataset = null, string[] _Values = null, bool _IncludeBlobMacros = false)
         {
             int i, j, p = 0;

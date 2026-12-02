@@ -1,8 +1,8 @@
 /*  ===========================================================================
  *  
  *  File:       Strings.cs
- *  Version:    2.4.3
- *  Date:       October 2026
+ *  Version:    2.4.4
+ *  Date:       November 2026
  *  Author:     Stefano Mengarelli  
  *  E-mail:     info@stefanomengarelli.it
  *  
@@ -1704,6 +1704,14 @@ namespace SMCodeSystem
             {
                 return 0.0d;
             }
+        }
+
+        /// <summary>Return value if not empty otherwise return alternative value.</summary>
+        public string Valued(string _Value, string _ReturnIfEmpty = "")
+        {
+            if (_Value == null) return _ReturnIfEmpty;
+            else if (_Value.Trim().Length < 1) return _ReturnIfEmpty;
+            else return _Value;
         }
 
         /// <summary>Returns string with the part between first substring and second substring replaced by new string.</summary>
