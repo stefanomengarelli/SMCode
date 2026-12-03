@@ -75,9 +75,9 @@ namespace SMCodeSystem
         {
             int r = -1, l, j;
             _Macro = "";
-            if (_Value != null)
+            if ((_Value != null) && (MacroPrefix != null) && (MacroSuffix != null) && (_Start > -1))
             {
-                if (_Value.Length > 0)
+                if ((_Value.Length > 0) && (MacroPrefix.Length > 0) && (MacroSuffix.Length > 0) && (_Start < _Value.Length))
                 {
                     r = _Value.IndexOf(MacroPrefix, _Start);
                     if (r > -1)
@@ -103,11 +103,8 @@ namespace SMCodeSystem
         /// <summary>Return true if value contains macros, false otherwise.</summary>
         public bool HasMacros(string _Value)
         {
-            if ((_Value == null) || (MacroPrefix == null) || (MacroSuffix == null)) return false;
-            else if ((_Value.Length < 1) || (MacroPrefix.Length < 1) || (MacroSuffix.Length < 1)) return false;
-            else if (_Value.IndexOf(MacroPrefix) < 0) return false;
-            else if (_Value.IndexOf(MacroSuffix) < 0) return false;
-            else return true;
+            string macro = "";
+            return FindMacro(_Value, ref macro) > -1;
         }
 
         /// <summary>Returns dictionary with system macros.
@@ -136,6 +133,7 @@ namespace SMCodeSystem
         /// </summary>
         public SMDictionary Macros(bool _IncludeSystemMacros = true)
         {
+            DateTime now = DateTime.Now;
             SMDictionary macros;
             // if default macros dictionary is not defined, create it with current system values
             if (DefaultSystemMacros == null)
@@ -160,8 +158,8 @@ namespace SMCodeSystem
             // add user macros
             macros.Merge(User.Macros(false));
             // add date and time macros
-            macros.Set("date", ToStr(DateTime.Now, false));
-            macros.Set("time", DateTime.Now.ToString("HH:mm:ss"));
+            macros.Set("date", ToStr(now, false));
+            macros.Set("time", now.ToString("HH:mm:ss"));
             // return macros
             return macros;
         }
@@ -236,9 +234,15 @@ namespace SMCodeSystem
                 if ((i > -1) && (p < _Value.Length))
                 {
                     r.Append(_Value, p, i - p);
-                    if ((macro.Length > 0) && (macro.Length <= MacroMaxLength) && (macro.IndexOf(' ') < 0))
+                    if ((macro.Length > 0) 
+                        && (macro.Length <= MacroMaxLength) 
+                        && (macro.IndexOf(' ') < 0)
+                        && (macro.IndexOf('\t') < 0)
+                        && (macro.IndexOf('\n') < 0)
+                        && (macro.IndexOf('\r') < 0)
+                        )
                     {
-                        if ((_Values != null) && (macro.Length < 5) && IsDigits(macro))
+                        if ((_Values != null) && IsDigits(macro))
                         {
                             j = ToInt(macro, -1);
                             if ((j > -1) && (j < _Values.Length)) r.Append(_Values[j]);
