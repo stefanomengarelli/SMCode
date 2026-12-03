@@ -1543,30 +1543,6 @@ namespace SMCodeSystem
             else return "";
         }
 
-        /// <summary>Return dictionary with macros related to current active record. If null is passed as dictionary a new dictionary will be created.</summary>
-        public SMDictionary Macros(SMDictionary _Macros = null, bool _IncludeBlobMacros = false, bool _IncludeDatabaseMacros = true, bool _IncludeSystemMacros = true)
-        {
-            int i;
-            //
-            if (_Macros == null)
-            {
-                if (_IncludeDatabaseMacros) _Macros = SM.Macros(Database, _IncludeSystemMacros);
-                else _Macros = SM.Macros(_IncludeSystemMacros);
-            }
-            else
-            {
-                if (_IncludeDatabaseMacros) _Macros.Merge(SM.Macros(Database, _IncludeSystemMacros));
-                else _Macros.Merge(SM.Macros(_IncludeSystemMacros));
-            }
-            //
-            for (i = 0; i < Columns.Count; i++)
-            {
-                _Macros.Set(Columns[i].ColumnName, FieldMacro(i, _IncludeBlobMacros));
-            }
-            //
-            return _Macros;
-        }
-
         #endregion
 
         /* */

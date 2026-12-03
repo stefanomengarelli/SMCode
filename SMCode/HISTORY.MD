@@ -4,6 +4,7 @@ SMCode - HISTORY
 2.4.7 dated 03-12-2026
 ----------------------
 - removed macro preload management on resources;
+- removed Macros() method on SMDataset class;
 
 2.4.6 dated 03-12-2026
 ----------------------

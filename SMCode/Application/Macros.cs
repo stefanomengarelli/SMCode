@@ -56,9 +56,6 @@ namespace SMCodeSystem
         /// <summary>Get or set macro suffix (default %%).</summary>
         public string MacroSuffix { get; set; } = "%%";
 
-        /// <summary>Default system macros dictionary.</summary>
-        public static SMDictionary DefaultSystemMacros { get; set; } = null;
-
         #endregion
 
         /* */
@@ -134,27 +131,23 @@ namespace SMCodeSystem
         public SMDictionary Macros(bool _IncludeSystemMacros = true)
         {
             DateTime now = DateTime.Now;
-            SMDictionary macros;
+            SMDictionary macros = new SMDictionary(this);
             // if default macros dictionary is not defined, create it with current system values
-            if (DefaultSystemMacros == null)
+            if (_IncludeSystemMacros)
             {
-                DefaultSystemMacros = new SMDictionary(this);
-                DefaultSystemMacros.Add("applpath", FixPath(ApplicationPath));
-                DefaultSystemMacros.Add("commpath", FixPath(CommonPath));
-                DefaultSystemMacros.Add("datapath", FixPath(DataPath));
-                DefaultSystemMacros.Add("deskpath", FixPath(DesktopPath));
-                DefaultSystemMacros.Add("docspath", FixPath(DocumentsPath));
-                DefaultSystemMacros.Add("execname", FixPath(ExecutableName));
-                DefaultSystemMacros.Add("execpath", FixPath(ExecutablePath));
-                DefaultSystemMacros.Add("machine", Machine());
-                DefaultSystemMacros.Add("mydocspath", FixPath(UserDocumentsPath));
-                DefaultSystemMacros.Add("temppath", FixPath(TempPath));
-                DefaultSystemMacros.Add("sysuser", SystemUser());
-                DefaultSystemMacros.Add("version", ExtractVersion(Version, 4, -1));
+                macros.Add("applpath", FixPath(ApplicationPath));
+                macros.Add("commpath", FixPath(CommonPath));
+                macros.Add("datapath", FixPath(DataPath));
+                macros.Add("deskpath", FixPath(DesktopPath));
+                macros.Add("docspath", FixPath(DocumentsPath));
+                macros.Add("execname", FixPath(ExecutableName));
+                macros.Add("execpath", FixPath(ExecutablePath));
+                macros.Add("machine", Machine());
+                macros.Add("mydocspath", FixPath(UserDocumentsPath));
+                macros.Add("temppath", FixPath(TempPath));
+                macros.Add("sysuser", SystemUser());
+                macros.Add("version", ExtractVersion(Version, 4, -1));
             }
-            // create macros dictionary
-            if (_IncludeSystemMacros) macros = new SMDictionary(DefaultSystemMacros, this);
-            else macros = new SMDictionary(this);
             // add user macros
             macros.Merge(User.Macros(false));
             // add date and time macros
@@ -194,6 +187,26 @@ namespace SMCodeSystem
             return macros;
         }
 
+        /// <summary>Returns dictionary with system, database and dataset fields macros.</summary>
+        public SMDictionary Macros(SMDataset _Dataset, bool _IncludeBlobMacros = false, bool _IncludeDatabaseMacros = true, bool _IncludeSystemMacros = true)
+        {
+            int i;
+            SMDictionary macros;
+            if (_IncludeDatabaseMacros && (_Dataset != null)) macros = Macros(_Dataset.Database, _IncludeSystemMacros);
+            else macros = Macros(_IncludeSystemMacros);
+            if (_Dataset != null)
+            {
+                if (_Dataset.DataReady())
+                {
+                    for (i = 0; i < _Dataset.Columns.Count; i++)
+                    {
+                        macros.Set(MacroFieldPrefix + _Dataset.Columns[i].ColumnName + MacroFieldSuffix, _Dataset.FieldMacro(i));
+                    }
+                }
+            }
+            return macros;
+        }
+
         /// <summary>Replace value index macros with related values (eg. %%0%%, %%1%%).</summary>
         public string ParseMacro(string _Value, string[] _Values)
         {
@@ -225,7 +238,7 @@ namespace SMCodeSystem
             // create macros dictionary if not specified
             if (_Macros == null) _Macros = Macros();
             // add dataset macros if specified
-            if (_Dataset != null) _Dataset.Macros(_Macros, _IncludeBlobMacros);
+            if (_Dataset != null) _Macros = Macros(_Dataset, _IncludeBlobMacros);
             // parse value with macros
             i = 0;
             while (i > -1)
