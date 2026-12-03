@@ -1,13 +1,18 @@
 SMCode - HISTORY
 ================
 
-2.4.4 dated 28-11-2026
+2.4.5 dated 28-11-2026
+----------------------
+- downgrade some Nuget packages for compatibility issues;
+
+2.4.4 dated 02-12-2026
 ----------------------
 - implemented ini zipped files management on SMIni class;
 - implemented Macros() method on SMDataset class;
 - macro parsing optimization;
 - removed macro topics management;
 - added Valued() method to SMCode class;
+- NuGet packages update;
 
 2.4.3 dated 29-10-2026
 ----------------------
