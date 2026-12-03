@@ -1,6 +1,10 @@
 SMCode - HISTORY
 ================
 
+2.4.6 dated 03-12-2026
+----------------------
+- fix parse macro;
+
 2.4.5 dated 03-12-2026
 ----------------------
 - downgrade some Nuget packages for compatibility issues;
