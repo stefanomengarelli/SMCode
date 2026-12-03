@@ -1,8 +1,8 @@
 /*  ===========================================================================
  *  
  *  File:       SMResource.cs
- *  Version:    2.3.5
- *  Date:       June 2026
+ *  Version:    2.4.7
+ *  Date:       December 2026
  *  Author:     Stefano Mengarelli  
  *  E-mail:     info@stefanomengarelli.it
  *  
@@ -52,9 +52,6 @@ namespace SMCodeSystem
         /// <summary>Get or set item key.</summary>
         public string Key { get; set; }
 
-        /// <summary>Resource macros dictionary.</summary>
-        public SMDictionary Macros { get; private set; } = new SMDictionary(null);
-
         /// <summary>Get or set item value.</summary>
         public Stream Stream { get; set; }
 
@@ -87,11 +84,10 @@ namespace SMCodeSystem
         }
 
         /// <summary>Class constructor.</summary>
-        public SMResource(SMCode _SM, string _Key, Stream _Stream, SMDictionary _Macros = null, object _Tag = null)
+        public SMResource(SMCode _SM, string _Key, Stream _Stream, object _Tag = null)
         {
             SM = SMCode.CurrentOrNew(_SM);
             Key = _Key;
-            Macros.Assign(_Macros);
             Stream = _Stream;
             Tag = _Tag;
         }
@@ -111,7 +107,6 @@ namespace SMCodeSystem
         public void Assign(SMResource _Instance)
         {
             Key = _Instance.Key;
-            Macros.Assign(_Instance.Macros);
             Stream = _Instance.Stream;
             Tag = _Instance.Tag;
         }
@@ -120,7 +115,6 @@ namespace SMCodeSystem
         public void Clear()
         {
             Key = "";
-            Macros.Clear();
             Stream = null;
             Tag = null;
         }
