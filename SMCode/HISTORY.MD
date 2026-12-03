@@ -1,7 +1,7 @@
 SMCode - HISTORY
 ================
 
-2.4.5 dated 28-11-2026
+2.4.5 dated 03-12-2026
 ----------------------
 - downgrade some Nuget packages for compatibility issues;
 
