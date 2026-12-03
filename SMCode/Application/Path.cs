@@ -175,7 +175,7 @@ namespace SMCodeSystem
             if (e != "")
             {
                 if (e[0] != '.') e = '.' + e;
-                i = PosR('.', f);
+                i = f.LastIndexOf('.');
                 if (i > -1) f = Mid(f, 0, i);
             }
             return p + f + e;

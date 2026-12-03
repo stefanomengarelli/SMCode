@@ -539,6 +539,7 @@ namespace SMCodeSystem
                     else if (_Value[i] == '\\') s.Append(@"\\");
                     else if (_Value[i] == '\0') s.Append(@"\0");
                     else s.Append(_Value[i]);
+                    i++;
                 }
                 return s.ToString();
             }
@@ -816,16 +817,14 @@ namespace SMCodeSystem
         public int Find(string _String, string[] _StringArray, bool _IgnoreCase = false)
         {
             int r = -1, i = 0;
-            if (_StringArray != null)
+            if ((_String != null) && (_StringArray != null))
             {
-                if (_IgnoreCase) _String = _String.ToLower();
                 while ((r < 0) && (i < _StringArray.Length))
                 {
-                    if (_IgnoreCase)
+                    if (_StringArray[i] != null)
                     {
-                        if (_String == _StringArray[i].ToLower()) r = i;
+                        if (String.Compare(_String, _StringArray[i], _IgnoreCase) == 0) r = i;
                     }
-                    else if (_String == _StringArray[i]) r = i;
                     i++;
                 }
             }
@@ -878,9 +877,11 @@ namespace SMCodeSystem
         }
 
         /// <summary>Returns a string based on the user's gender.</summary>
-        public string Gender(string _Sex, string _IfMale, string _IfFemale, string _IfNeutral = null)
+        public string Gender(string _Sex, string _IfMale = "M", string _IfFemale = "F", string _IfNeutral = null)
         {
-            _Sex = (_Sex.Trim() + ' ').ToUpper().Substring(0, 1);
+            if (_Sex == null) _Sex = "";
+            else _Sex = _Sex.Trim();
+            if (_Sex.Length > 0) _Sex = _Sex.Substring(0, 1).ToUpper();
             if (_Sex == "F") return _IfFemale;
             else if (_Sex == "M") return _IfMale;
             else if (_IfNeutral == null) return _IfMale;
@@ -1187,16 +1188,17 @@ namespace SMCodeSystem
             {
                 for (i = 0; i < _Target.Length; i++)
                 {
+                    //
                     a = _Target[i];
-                    if (_Trim) a = a.Trim();
-                    if (_IgnoreCase) a = a.ToLower();
+                    if (a == null) a = "";
+                    else if (_Trim) a = a.Trim();
+                    //
                     for (j = 0; j < _Search.Length; j++)
                     {
                         b = _Search[j];
-                        if (_Trim) b = b.Trim();
-                        if (_IgnoreCase) b = b.ToLower();
-                        if (a == b) return i;
-                        j++;
+                        if (b == null) b = "";
+                        else if (_Trim) b = b.Trim();
+                        if (String.Compare(a, b, _IgnoreCase) == 0) return i;
                     }
                 }
             }
@@ -1344,50 +1346,42 @@ namespace SMCodeSystem
 
         /// <summary>Returns position of first char in to string seeking from right to left. 
         /// The function returns -1 if char is not found.</summary>
-        public int PosR(char _Char, string _String)
+        public int PosR(char _Char, string _String, bool _IgnoreCase = false)
         {
-            int r = -1, i = _String.Length;
-            while ((r < 0) && (i > 0))
-            {
-                i--;
-                if (_String[i] == _Char) r = i;
-            }
-            return r;
+            if (_IgnoreCase) return _String.LastIndexOf(_Char.ToString(), StringComparison.CurrentCultureIgnoreCase);
+            else return _String.LastIndexOf(_Char);
         }
 
         /// <summary>Return position of first occurrence of substring in string searching from right to left.</summary>
-        public int PosR(string _String, string _Substring)
+        public int PosR(string _Substring, string _String, bool _IgnoreCase = false)
         {
-            int i = _String.Length - _Substring.Length, r = -1;
-            while ((r < 0) && (i > -1))
-            {
-                if (_Substring == Mid(_String, i, _Substring.Length)) r = i;
-                i--;
-            }
-            return r;
+            if (_IgnoreCase) return _String.LastIndexOf(_Substring, StringComparison.CurrentCultureIgnoreCase);
+            else return _String.LastIndexOf(_Substring);
         }
 
         /// <summary>Returns position of first of one of chars contained in to string seeking from right to left. 
         /// The function returns -1 if char is not found.</summary>
-        public int PosR(string _Chars, string _String, bool _IgnoreCase)
+        public int PosAnyR(string _Chars, string _String, bool _IgnoreCase = false)
         {
-            int i = 0, j, r = -1;
+            int i, r = -1;
             if ((_Chars.Length > 0) && (_String.Length > 0))
             {
+                i = _String.Length - 1;
                 if (_IgnoreCase)
                 {
-                    _Chars = _Chars.ToLower();
-                    _String = _String.ToLower();
-                }
-                while ((r < 0) && (i < _Chars.Length))
-                {
-                    j = _String.Length;
-                    while ((r < 0) && (j > 0))
+                    while ((r < 0) && (i > -1))
                     {
-                        j--;
-                        if (_Chars[i] == _String[j]) r = j;
+                        if (_Chars.IndexOf(_String[i].ToString(), StringComparison.CurrentCultureIgnoreCase) > -1) r = i;
+                        i--;
                     }
-                    i++;
+                }
+                else
+                {
+                    while ((r < 0) && (i > -1))
+                    {
+                        if (_Chars.IndexOf(_String[i]) > -1) r = i;
+                        i--;
+                    }
                 }
             }
             return r;
@@ -1396,7 +1390,7 @@ namespace SMCodeSystem
         /// <summary>Return position of first occurrence of substring in string ignoring uppercase and lowercase.</summary>
         public int PosU(string _String, string _Substring)
         {
-            return _String.ToLower().IndexOf(_Substring.ToLower());
+            return _String.IndexOf(_Substring, StringComparison.CurrentCultureIgnoreCase);
         }
 
         /// <summary>Returns string included by single quote '...'.</summary>
@@ -1520,14 +1514,17 @@ namespace SMCodeSystem
         {
             int i, h;
             StringBuilder r = new StringBuilder();
-            if (_String != null)
+            if ((_String != null) && (_String.Length > 0) && (_BlockLength > 0))
             {
                 h = _String.Length / _BlockLength;
-                while (_String.Length > 0)
+                if (h > 0)
                 {
-                    i = Rnd(h - 1);
-                    r.Append(Mid(_String, i * _BlockLength, _BlockLength));
-                    _String = Mid(_String, 0, i * _BlockLength) + Mid(_String, (i + 1) * _BlockLength);
+                    while (_String.Length > 0)
+                    {
+                        i = Rnd(h - 1);
+                        r.Append(Mid(_String, i * _BlockLength, _BlockLength));
+                        _String = Mid(_String, 0, i * _BlockLength) + Mid(_String, (i + 1) * _BlockLength);
+                    }
                 }
             }
             return r.ToString();
@@ -1602,7 +1599,13 @@ namespace SMCodeSystem
         public string TrimL(string _String, string _Recurrence)
         {
             int l = _Recurrence.Length;
-            while (_String.StartsWith(_Recurrence)) _String = Mid(_String, l, _String.Length - l);
+            if (l > 0)
+            {
+                while (_String.StartsWith(_Recurrence))
+                {
+                    _String = Mid(_String, l, _String.Length - l);
+                }
+            }
             return _String;
         }
 
@@ -1616,14 +1619,20 @@ namespace SMCodeSystem
         public string TrimR(string _String, string _Recurrence)
         {
             int l = _Recurrence.Length;
-            while (_String.EndsWith(_Recurrence)) _String = Mid(_String, 0, _String.Length - l);
+            if (l > 0)
+            {
+                while (_String.EndsWith(_Recurrence))
+                {
+                    _String = Mid(_String, 0, _String.Length - l);
+                }
+            }
             return _String;
         }
 
         /// <summary>Return truncated string to max length with ellipses.</summary>
         public string Trunc(string _String, int _MaxLength, string _Ellipses = "...")
         {
-            if (_String.Length > _MaxLength)
+            if ((_MaxLength > 0) && (_String.Length > _MaxLength))
             {
                 if (_MaxLength > _Ellipses.Length)
                 {
@@ -1640,20 +1649,27 @@ namespace SMCodeSystem
             int i = 0;
             bool e = false;
             StringBuilder s = new StringBuilder();
-            while (i < _String.Length)
+            if (_String != null)
             {
-                if (e)
+                while (i < _String.Length)
                 {
-                    if (_String[i] == 'n') s.Append("\n");
-                    else if (_String[i] == 'r') s.Append("\r");
-                    else if (_String[i] == 't') s.Append("\t");
-                    else if (_String[i] == '\'') s.Append("\'");
-                    else if (_String[i] == '\"') s.Append("\"");
-                    else if (_String[i] == '\\') s.Append("\\");
-                    else if (_String[i] == '\0') s.Append("\0");
+                    if (e)
+                    {
+                        if (_String[i] == 'n') s.Append("\n");
+                        else if (_String[i] == 'r') s.Append("\r");
+                        else if (_String[i] == 't') s.Append("\t");
+                        else if (_String[i] == '\'') s.Append("\'");
+                        else if (_String[i] == '\"') s.Append("\"");
+                        else if (_String[i] == '\\') s.Append("\\");
+                        else if (_String[i] == '0') s.Append("\0");
+                        else s.Append(_String[i]);
+                        e = false;
+                    }
+                    else if (_String[i] == '\\') e = true;
+                    else s.Append(_String[i]);
+                    i++;
                 }
-                else if (_String[i] == '\\') e = true;
-                else s.Append(_String[i]);
+                if (e) s.Append('\\');
             }
             return s.ToString();
         }
@@ -1757,38 +1773,43 @@ namespace SMCodeSystem
 
         /// <summary>Return text wrapped in lines with char width.
         /// If flat string is true, all CR will be removed.</summary>
-        public string Wrap(string _Text, int _CharWidth, bool _FlatString)
+        public string Wrap(string _Text, int _CharWidth, bool _FlatString = false)
         {
             int i = 0;
             string l, p;
-            StringBuilder r = new StringBuilder();
-            _Text = _Text.Trim(MemoTrimChars);
-            if (_FlatString) _Text = Flat(_Text).Trim();
-            while (_Text.Length > 0)
+            StringBuilder r;
+            if (_CharWidth < 1) return _Text;
+            else
             {
-                l = ExtractLine(ref _Text).Trim();
-                if ((l.Length > 0) && (r.Length > 0)) r.AppendLine("");
-                while (l.Length > 0)
+                r = new StringBuilder();
+                _Text = _Text.Trim(MemoTrimChars);
+                if (_FlatString) _Text = Flat(_Text).Trim();
+                while (_Text.Length > 0)
                 {
-                    p = Extract(ref l, " ").Trim();
-                    if (p.Length > 0)
+                    l = ExtractLine(ref _Text).Trim();
+                    if ((l.Length > 0) && (r.Length > 0)) r.AppendLine("");
+                    while (l.Length > 0)
                     {
-                        if (i + p.Length > _CharWidth)
+                        p = Extract(ref l, " ").Trim();
+                        if (p.Length > 0)
                         {
-                            if (r.Length > 0) r.Append(CR);
-                            i = 0;
+                            if (i + p.Length > _CharWidth)
+                            {
+                                if (r.Length > 0) r.Append(CR);
+                                i = 0;
+                            }
+                            if (i > 0)
+                            {
+                                r.Append(' ');
+                                i++;
+                            }
+                            r.Append(p);
+                            i += p.Length;
                         }
-                        if (i > 0)
-                        {
-                            r.Append(' ');
-                            i++;
-                        }
-                        r.Append(p);
-                        i += p.Length;
                     }
                 }
+                return r.ToString();
             }
-            return r.ToString();
         }
 
         /// <summary>Returns a string with length characters, representing integer value leaded by zeroes.</summary>
