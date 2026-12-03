@@ -582,7 +582,7 @@ namespace SMCodeSystem
             {
                 if (_Value.Length > 0)
                 {
-                    i = Pos(_Separators, _Value, false);
+                    i = PosAny(_Separators, _Value);
                     if (i < 0)
                     {
                         rslt = _Value;
@@ -1116,7 +1116,7 @@ namespace SMCodeSystem
             int i, a, h;
             _EmailAddress = _EmailAddress.Trim(MemoTrimChars);
             if (_AllowEmpty && (_EmailAddress.Length < 1)) return true;
-            else if ((Pos("?\"':,", _EmailAddress, true) < 0) && (_EmailAddress.Length > 4))
+            else if ((PosAny("?\"':,", _EmailAddress) < 0) && (_EmailAddress.Length > 4))
             {
                 i = _EmailAddress.IndexOf('@');
                 a = ChrCount(_EmailAddress, '@');
@@ -1302,33 +1302,41 @@ namespace SMCodeSystem
 
         /// <summary>Returns position of first char in to string seeking from left to right. 
         /// The function returns -1 if char is not found.</summary>
-        public int Pos(char _Char, string _String)
+        public int Pos(char _Char, string _String, bool _IgnoreCase = false)
         {
-            return _String.IndexOf(_Char);
+            if (_IgnoreCase) return _String.IndexOf(_Char.ToString(), StringComparison.CurrentCultureIgnoreCase);
+            else return _String.IndexOf(_Char);
         }
 
         /// <summary>Return position of first occurrence of substring in string.</summary>
-        public int Pos(string _Substring, string _String)
+        public int Pos(string _Substring, string _String, bool _IgnoreCase = false)
         {
-            return _String.IndexOf(_Substring);
+            if (_IgnoreCase) return _String.IndexOf(_Substring, StringComparison.CurrentCultureIgnoreCase);
+            else return _String.IndexOf(_Substring);
         }
 
         /// <summary>Returns position of first of one of chars contained in to string seeking from left to right. 
         /// The function returns -1 if char is not found.</summary>
-        public int Pos(string _Chars, string _String, bool _IgnoreCase)
+        public int PosAny(string _Chars, string _String, bool _IgnoreCase = false)
         {
-            int i, j, r = -1;
+            int i = 0, r = -1;
             if ((_Chars.Length > 0) && (_String.Length > 0))
             {
                 if (_IgnoreCase)
                 {
-                    _Chars = _Chars.ToLower();
-                    _String = _String.ToLower();
+                    while ((r < 0) && (i < _String.Length))
+                    {
+                        if (_Chars.IndexOf(_String[i].ToString(), StringComparison.CurrentCultureIgnoreCase) > -1) r = i;
+                        i++;
+                    }
                 }
-                for (i = 0; i < _Chars.Length; i++)
+                else
                 {
-                    j = _String.IndexOf(_Chars[i]);
-                    if ((j > -1) && ((j < r) || (r < 0))) r = j;
+                    while ((r < 0) && (i < _String.Length))
+                    {
+                        if (_Chars.IndexOf(_String[i]) > -1) r = i;
+                        i++;
+                    }
                 }
             }
             return r;
