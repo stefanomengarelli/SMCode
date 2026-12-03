@@ -191,7 +191,7 @@ namespace SMCodeSystem
             SM.Error();
             if (SM.FileExists(_FileName))
             {
-                if (_FileName.EndsWith(".ini.zip", StringComparison.OrdinalIgnoreCase)) 
+                if (_FileName.EndsWith(".ini.zip", StringComparison.CurrentCultureIgnoreCase)) 
                 {
                     if (SM.UnZipBytes(_FileName, SM.FileNameWithoutExt(_FileName), ref b, _Password, null))
                     {
@@ -263,7 +263,7 @@ namespace SMCodeSystem
         {
             if (SM.FolderExists(SM.FilePath(_FileName)))
             {
-                if (_FileName.EndsWith(".ini.zip", StringComparison.OrdinalIgnoreCase))
+                if (_FileName.EndsWith(".ini.zip", StringComparison.CurrentCultureIgnoreCase))
                 {
                     SM.ZipBytes(
                         _FileName, 
