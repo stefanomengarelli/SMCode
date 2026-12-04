@@ -1,6 +1,10 @@
 SMCode - HISTORY
 ================
 
+2.5.0 dated 04-12-2026
+----------------------
+-
+
 2.4.7 dated 03-12-2026
 ----------------------
 - removed macro preload management on resources;
