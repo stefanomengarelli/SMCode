@@ -1,8 +1,8 @@
 /*  ===========================================================================
  *  
  *  File:       Macros.cs
- *  Version:    2.4.4
- *  Date:       November 2026
+ *  Version:    2.5.0
+ *  Date:       December 2026
  *  Author:     Stefano Mengarelli  
  *  E-mail:     info@stefanomengarelli.it
  *  
@@ -128,83 +128,33 @@ namespace SMCodeSystem
         /// SYSUSER    = system logged user id
         /// VERSION    = application version
         /// </summary>
-        public SMDictionary Macros(bool _IncludeSystemMacros = true)
+        public SMDictionary Macros(bool _IncludeSystemMacros = true, SMDictionary _Macros = null)
         {
             DateTime now = DateTime.Now;
-            SMDictionary macros = new SMDictionary(this);
+            if (_Macros == null) _Macros = new SMDictionary(this);
             // if default macros dictionary is not defined, create it with current system values
             if (_IncludeSystemMacros)
             {
-                macros.Add("applpath", FixPath(ApplicationPath));
-                macros.Add("commpath", FixPath(CommonPath));
-                macros.Add("datapath", FixPath(DataPath));
-                macros.Add("deskpath", FixPath(DesktopPath));
-                macros.Add("docspath", FixPath(DocumentsPath));
-                macros.Add("execname", FixPath(ExecutableName));
-                macros.Add("execpath", FixPath(ExecutablePath));
-                macros.Add("machine", Machine());
-                macros.Add("mydocspath", FixPath(UserDocumentsPath));
-                macros.Add("temppath", FixPath(TempPath));
-                macros.Add("sysuser", SystemUser());
-                macros.Add("version", ExtractVersion(Version, 4, -1));
+                _Macros.Set("applpath", FixPath(ApplicationPath));
+                _Macros.Set("commpath", FixPath(CommonPath));
+                _Macros.Set("datapath", FixPath(DataPath));
+                _Macros.Set("deskpath", FixPath(DesktopPath));
+                _Macros.Set("docspath", FixPath(DocumentsPath));
+                _Macros.Set("execname", FixPath(ExecutableName));
+                _Macros.Set("execpath", FixPath(ExecutablePath));
+                _Macros.Set("machine", Machine());
+                _Macros.Set("mydocspath", FixPath(UserDocumentsPath));
+                _Macros.Set("temppath", FixPath(TempPath));
+                _Macros.Set("sysuser", SystemUser());
+                _Macros.Set("version", ExtractVersion(Version, 4, -1));
             }
             // add user macros
-            macros.Merge(User.Macros(false));
+            if (User != null) User.Macros(_Macros);
             // add date and time macros
-            macros.Set("date", ToStr(now, false));
-            macros.Set("time", now.ToString("HH:mm:ss"));
+            _Macros.Set("date", ToStr(now, false));
+            _Macros.Set("time", now.ToString("HH:mm:ss"));
             // return macros
-            return macros;
-        }
-
-        /// <summary>Returns dictionary with system and database macros.
-        /// DBHOST     = database host
-        /// DATABASE   = database name
-        /// DBPATH     = data path
-        /// DBUSER     = database user name
-        /// DBPASSWORD = database user password
-        /// MDBPATH    = access mdb database path
-        /// DBTIMEOUT  = database connection timeout
-        /// DBCMDTOUT  = database command timeout
-        /// </summary>
-        public SMDictionary Macros(SMDatabase _Database, bool _IncludeSystemMacros = true)
-        {
-            string ext;
-            SMDictionary macros = Macros(_IncludeSystemMacros);
-            if (_Database != null)
-            {
-                macros.Set("dbhost", _Database.Host);
-                macros.Set("database", _Database.Database);
-                macros.Set("dbpath", _Database.Path);
-                macros.Set("dbuser", _Database.User);
-                macros.Set("dbpassword", _Database.Password);
-                ext = FileExtension(_Database.Database).Trim();
-                if (ext.Length < 1) ext = "mdb";
-                macros.Set("mdbpath", Combine(_Database.Path, _Database.Database, ext));
-                macros.Set("dbtimeout", _Database.ConnectionTimeout.ToString());
-                macros.Set("dbcmdtout", _Database.CommandTimeout.ToString());
-            }
-            return macros;
-        }
-
-        /// <summary>Returns dictionary with system, database and dataset fields macros.</summary>
-        public SMDictionary Macros(SMDataset _Dataset, bool _IncludeBlobMacros = false, bool _IncludeDatabaseMacros = true, bool _IncludeSystemMacros = true)
-        {
-            int i;
-            SMDictionary macros;
-            if (_IncludeDatabaseMacros && (_Dataset != null)) macros = Macros(_Dataset.Database, _IncludeSystemMacros);
-            else macros = Macros(_IncludeSystemMacros);
-            if (_Dataset != null)
-            {
-                if (_Dataset.DataReady())
-                {
-                    for (i = 0; i < _Dataset.Columns.Count; i++)
-                    {
-                        macros.Set(MacroFieldPrefix + _Dataset.Columns[i].ColumnName + MacroFieldSuffix, _Dataset.FieldMacro(i));
-                    }
-                }
-            }
-            return macros;
+            return _Macros;
         }
 
         /// <summary>Replace value index macros with related values (eg. %%0%%, %%1%%).</summary>
@@ -236,9 +186,9 @@ namespace SMCodeSystem
             string macro = "";
             StringBuilder r = new StringBuilder();
             // create macros dictionary if not specified
-            if (_Macros == null) _Macros = Macros();
+            Macros(true, _Macros);
             // add dataset macros if specified
-            if (_Dataset != null) _Macros = Macros(_Dataset, _IncludeBlobMacros);
+            if (_Dataset != null) _Dataset.Macros(_IncludeBlobMacros, true, true, _Macros);
             // parse value with macros
             i = 0;
             while (i > -1)

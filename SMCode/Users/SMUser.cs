@@ -38,9 +38,6 @@ namespace SMCodeSystem
         /// <summary>SM session instance.</summary>
         public readonly SMCode SM = null;
 
-        /// <summary>User macros.</summary>
-        private SMDictionary macros = null;
-
         /// <summary>User sex flag.</summary>
         private char sex = ' ';
 
@@ -171,7 +168,6 @@ namespace SMCodeSystem
         /// <summary>Initialize instance.</summary>
         private void Initialize()
         {
-            macros = new SMDictionary(SM);
             Organization = new SMOrganization(SM);
             Organizations = new SMOrganizations(SM);
             Properties = new SMDictionary(SM);
@@ -209,7 +205,6 @@ namespace SMCodeSystem
             Icon = _OtherInstance.Icon;
             Image= _OtherInstance.Image;
             Note = _OtherInstance.Note;
-            macros.Assign(_OtherInstance.macros);
             Organization.Assign(_OtherInstance.Organization);
             Organizations.Assign(_OtherInstance.Organizations);
             Properties.Assign(_OtherInstance.Properties);
@@ -236,7 +231,6 @@ namespace SMCodeSystem
             Icon = "";
             Image = "";
             Note = "";
-            macros.Clear();
             Organization.Clear();
             Organizations.Clear();
             Properties.Clear();
@@ -275,21 +269,18 @@ namespace SMCodeSystem
         }
 
         /// <summary>Get dictionary user macros.</summary>
-        public SMDictionary Macros(bool _ForceUpdate = false)
+        public SMDictionary Macros(SMDictionary _Macros = null)
         {
-            if (_ForceUpdate || (macros.Count < 1))
-            {
-                macros.Clear();
-                macros.Add("user", UserName);
-                macros.Add("userid", IdUser.ToString());
-                macros.Add("userfirstname", FirstName);
-                macros.Add("userlastname", LastName);
-                macros.Add("userbirthdate", SM.ToStr(BirthDate, false));
-                macros.Add("usersex", "" + Sex);
-                macros.Add("usertaxcode", TaxCode);
-                macros.Add("usertext", Text);
-            }
-            return macros;
+            if (_Macros == null) _Macros = new SMDictionary(SM);
+            _Macros.Set("user", UserName);
+            _Macros.Set("userid", IdUser.ToString());
+            _Macros.Set("userfirstname", FirstName);
+            _Macros.Set("userlastname", LastName);
+            _Macros.Set("userbirthdate", SM.ToStr(BirthDate, false));
+            _Macros.Set("usersex", "" + Sex);
+            _Macros.Set("usertaxcode", TaxCode);
+            _Macros.Set("usertext", Text);
+            return _Macros;
         }
 
         /// <summary>Return HASH code of user and password.</summary>

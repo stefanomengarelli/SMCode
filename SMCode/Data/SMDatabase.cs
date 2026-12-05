@@ -1,8 +1,8 @@
 /*  ===========================================================================
  *  
  *  File:       SMDatabase.cs
- *  Version:    2.3.2
- *  Date:       June 2026
+ *  Version:    2.5.0
+ *  Date:       December 2026
  *  Author:     Stefano Mengarelli  
  *  E-mail:     info@stefanomengarelli.it
  *  
@@ -659,7 +659,7 @@ namespace SMCodeSystem
             if (r.Length>0)
             {
                 // replace macros
-                r = SM.ParseMacro(r.Trim(), SM.Macros(this));
+                r = SM.ParseMacro(r.Trim(), SM.Macros());
                 // remove parameter without value
                 ls = SM.Split(r, ";", true);
                 r = "";
@@ -714,6 +714,33 @@ namespace SMCodeSystem
             else return false;
         }
 
+        /// <summary>Returns dictionary with system and database macros.
+        /// DBHOST     = database host
+        /// DATABASE   = database name
+        /// DBPATH     = data path
+        /// DBUSER     = database user name
+        /// DBPASSWORD = database user password
+        /// MDBPATH    = access mdb database path
+        /// DBTIMEOUT  = database connection timeout
+        /// DBCMDTOUT  = database command timeout
+        /// </summary>
+        public SMDictionary Macros(bool _IncludeSystemMacros = true, SMDictionary _Macros = null)
+        {
+            string ext;
+            SM.Macros(_IncludeSystemMacros, _Macros);
+            _Macros.Set("dbhost", Host);
+            _Macros.Set("database", Database);
+            _Macros.Set("dbpath", Path);
+            _Macros.Set("dbuser", User);
+            _Macros.Set("dbpassword", Password);
+            ext = SM.FileExtension(Database).Trim();
+            if (ext.Length < 1) ext = "mdb";
+            _Macros.Set("mdbpath", SM.Combine(Path, Database, ext));
+            _Macros.Set("dbtimeout", ConnectionTimeout.ToString());
+            _Macros.Set("dbcmdtout", CommandTimeout.ToString());
+            return _Macros;
+        }
+
         /// <summary>Close and reopen database connection with alias, .mdb or .dbf file specified. Returns true if succeed.</summary>
         public bool Open(string _Alias = "", string _Password = "")
         {
@@ -751,7 +778,7 @@ namespace SMCodeSystem
                         }
                         else if (type == SMDatabaseType.Dbf)
                         {
-                            fileName = SM.Combine(SM.ParseMacro(path, SM.Macros(this)), database, SM.Iif(database.ToLower().EndsWith(".dbf"), "", "dbf"));
+                            fileName = SM.Combine(SM.ParseMacro(path, SM.Macros()), database, SM.Iif(database.ToLower().EndsWith(".dbf"), "", "dbf"));
                             if (SM.FileExists(fileName))
                             {
                                 connectionOleDB = new OleDbConnection(connStr);
@@ -760,7 +787,7 @@ namespace SMCodeSystem
                         }
                         else
                         {
-                            fileName = SM.ParseMacro(SM.MacroPrefix + "MDBPATH" + SM.MacroSuffix, SM.Macros(this));
+                            fileName = SM.ParseMacro(SM.MacroPrefix + "MDBPATH" + SM.MacroSuffix, SM.Macros());
                             if (!SM.ClientMode && SM.FolderExists(SM.FilePath(fileName)))
                             {
                                 if (!SM.FileExists(fileName))
