@@ -400,6 +400,7 @@ namespace SMCodeSystem
         {
             int i = 0;
             string rslt = null, first = null, s;
+            SMMacros macros;
             if (_Texts != null)
             {
                 while ((rslt == null) && (i < _Texts.Length))
@@ -424,7 +425,12 @@ namespace SMCodeSystem
                 if (first == null) rslt = "";
                 else rslt = first;
             }
-            if (_Values != null) rslt = ParseMacro(rslt, _Values);
+            if (_Values != null)
+            {
+                macros = new SMMacros(this);
+                macros.Set(_Values);
+                rslt = macros.Parse(rslt);
+            }
             return rslt;
         }
 

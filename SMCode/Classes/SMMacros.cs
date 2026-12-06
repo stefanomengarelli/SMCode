@@ -14,6 +14,8 @@
  *  ===========================================================================
  */
 
+using System;
+using System.Security.Policy;
 using System.Text;
 
 namespace SMCodeSystem
@@ -105,19 +107,14 @@ namespace SMCodeSystem
          */
 
         /// <summary>Class constructor.</summary>
-        public SMMacros(SMCode _SM = null)
+        public SMMacros(SMCode _SM = null, bool _IncludeSystemMacros = false, SMMacros _Macros = null, string[] _Values = null, SMDataset _Dataset = null, bool _IncludeBlobMacros = false)
         {
             SM = SMCode.CurrentOrNew(_SM);
             InitializeInstance();
-        }
-
-        /// <summary>Class constructor.</summary>
-        public SMMacros(SMMacros _OtherInstance, SMCode _SM = null)
-        {
-            if (_SM==null) _SM = _OtherInstance.SM;
-            SM = SMCode.CurrentOrNew(_SM);
-            InitializeInstance();
-            Assign(_OtherInstance);
+            if (_IncludeSystemMacros) Set().Set(SM.User);
+            if (_Macros != null) Set(_Macros);
+            if (_Values != null) Set(_Values);
+            if (_Dataset != null) Set(_Dataset.Database).Set(_Dataset, _IncludeBlobMacros);
         }
 
         /// <summary>Initialize instance.</summary>
@@ -140,7 +137,7 @@ namespace SMCodeSystem
          */
 
         /// <summary>Assign instance properties from another.</summary>
-        public void Assign(SMMacros _OtherInstance)
+        public SMMacros Assign(SMMacros _OtherInstance)
         {
             int i;
             Clear();
@@ -148,12 +145,14 @@ namespace SMCodeSystem
             {
                 items.Add(_OtherInstance.items[i]);
             }
+            return this;
         }
 
         /// <summary>Clear item.</summary>
-        public void Clear()
+        public SMMacros Clear()
         {
             items.Clear();
+            return this;
         }
 
         /// <summary>Find first user with passed username.
@@ -212,14 +211,72 @@ namespace SMCodeSystem
             return Find(_Value, ref macro) > -1;
         }
 
-        /// <summary>Add user item and sort collection.</summary>
-        public int Set(string _Macro, string _Value, object _Tag = null)
+        /// <summary>Add system macros to collection.</summary>
+        public SMMacros Set()
         {
-            return items.Set(_Macro, _Value, _Tag);
+            DateTime now = DateTime.Now;
+            Set("applpath", SM.FixPath(SM.ApplicationPath));
+            Set("commpath", SM.FixPath(SM.CommonPath));
+            Set("datapath", SM.FixPath(SM.DataPath));
+            Set("date", SM.ToStr(now, false));
+            Set("deskpath", SM.FixPath(SM.DesktopPath));
+            Set("docspath", SM.FixPath(SM.DocumentsPath));
+            Set("execname", SM.FixPath(SM.ExecutableName));
+            Set("execpath", SM.FixPath(SM.ExecutablePath));
+            Set("machine", SM.Machine());
+            Set("mydocspath", SM.FixPath(SM.UserDocumentsPath));
+            Set("temppath", SM.FixPath(SM.TempPath));
+            Set("time", now.ToString("HH:mm:ss"));
+            Set("sysuser", SM.SystemUser());
+            Set("version", SM.ExtractVersion(SM.Version, 4, -1));
+            return this;
+        }
+
+        /// <summary>Add user macros to collection.</summary>
+        public SMMacros Set(SMUser _User)
+        {
+            if (_User == null) _User = SM.User;
+            else _User = new SMUser(SM);
+            Set("user", _User.UserName);
+            Set("userid", _User.IdUser.ToString());
+            Set("userfirstname", _User.FirstName);
+            Set("userlastname", _User.LastName);
+            Set("userbirthdate", SM.ToStr(_User.BirthDate, false));
+            Set("usersex", "" + _User.Sex);
+            Set("usertaxcode", _User.TaxCode);
+            Set("usertext", _User.Text);
+            return this;
+        }
+
+        /// <summary>Add user item and sort collection.</summary>
+        public SMMacros Set(string _Macro, string _Value, object _Tag = null)
+        {
+            items.Set(_Macro, _Value, _Tag);
+            return this;
+        }
+
+        /// <summary>Add database macros to collection.</summary>
+        public SMMacros Set(SMDatabase _Database)
+        {
+            string ext;
+            if (_Database != null)
+            {
+                Set("dbhost", _Database.Host);
+                Set("database", _Database.Database);
+                Set("dbpath", _Database.Path);
+                Set("dbuser", _Database.User);
+                Set("dbpassword", _Database.Password);
+                ext = SM.FileExtension(_Database.Database).Trim();
+                if (ext.Length < 1) ext = "mdb";
+                Set("mdbpath", SM.Combine(_Database.Path, _Database.Database, ext));
+                Set("dbtimeout", _Database.ConnectionTimeout.ToString());
+                Set("dbcmdtout", _Database.CommandTimeout.ToString());
+            }
+            return this;
         }
 
         /// <summary>Add fields macros from dataset to collection.</summary>
-        public void Set(SMDataset _Dataset, bool _IncludeBlobMacros = false)
+        public SMMacros Set(SMDataset _Dataset, bool _IncludeBlobMacros = false)
         {
             int i;
             if (_Dataset != null)
@@ -229,14 +286,41 @@ namespace SMCodeSystem
                     Set(_Dataset.Columns[i].ColumnName, _Dataset.FieldMacro(i, _IncludeBlobMacros));
                 }
             }
+            return this;
+        }
+
+        /// <summary>Merge macros from another instance.</summary>
+        public SMMacros Set(SMMacros _Macros)
+        {
+            if (_Macros != null) items.Merge(_Macros.items);
+            return this;
+        }
+
+        /// <summary>Add number indexed macros for values array.</summary>
+        public SMMacros Set(string[] _Values)
+        {
+            int i;
+            if (_Values != null)
+            {
+                for (i = 0; i < _Values.Length; i++)
+                {
+                    Set(i.ToString(), _Values[i]);
+                }
+            }
+            return this;
         }
 
         /// <summary>Return value with macros replacement.</summary>
-        public string Parse(string _Value, SMMacros _Macros = null, SMDataset _Dataset = null, string[] _Values = null, bool _IncludeBlobMacros = false)
+        public string Parse(string _Value, bool _IncludeSystemMacros = false, SMMacros _Macros = null, string[] _Values = null, SMDataset _Dataset = null, bool _IncludeBlobMacros = false)
         {
             int i, j, p = 0;
             string macro = "";
             StringBuilder r = new StringBuilder();
+            // add parameters if not null
+            if (_IncludeSystemMacros) Set().Set(SM.User);
+            if (_Macros != null) Set(_Macros);
+            if (_Values != null) Set(_Values);
+            if (_Dataset != null) Set(_Dataset.Database).Set(_Dataset, _IncludeBlobMacros);
             // parse value with macros
             i = 0;
             while (i > -1)

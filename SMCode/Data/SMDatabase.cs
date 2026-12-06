@@ -618,48 +618,52 @@ namespace SMCodeSystem
             int i;
             string r = "";
             List<string> ls;
+            SMMacros macros = new SMMacros(SM);
             // get connection string
             if (connectionString.Trim().Length > 0) r = connectionString.Trim();
             else if (type == SMDatabaseType.Mdb)
             {
-                r = "Provider=Microsoft.Jet.OLEDB.4.0; Data Source=" + SM.MacroPrefix + "MDBPATH" + SM.MacroSuffix
-                    + ";Jet OLEDB:Database Password=" + SM.MacroPrefix + "DBPASSWORD" + SM.MacroSuffix
+                r = "Provider=Microsoft.Jet.OLEDB.4.0; Data Source=" + macros.Prefix + "MDBPATH" + macros.Suffix
+                    + ";Jet OLEDB:Database Password=" + macros.Prefix + "DBPASSWORD" + macros.Suffix
                     + ";";
             }
             else if (type == SMDatabaseType.Accdb)
             {
-                r = "Provider=Microsoft.ACE.OLEDB.12.0; Data Source=" + SM.MacroPrefix + "MDBPATH" + SM.MacroSuffix
-                    + ";Jet OLEDB:Database Password=" + SM.MacroPrefix + "DBPASSWORD" + SM.MacroSuffix
+                r = "Provider=Microsoft.ACE.OLEDB.12.0; Data Source=" + macros.Prefix + "MDBPATH" + macros.Suffix
+                    + ";Jet OLEDB:Database Password=" + macros.Prefix + "DBPASSWORD" + macros.Suffix
                     + ";";
             }
             else if (type == SMDatabaseType.Sql)
             {
-                r = "Data Source=" + SM.MacroPrefix + "DBHOST" + SM.MacroSuffix
-                    + ";Initial Catalog=" + SM.MacroPrefix + "DATABASE" + SM.MacroSuffix
-                    + ";User Id=" + SM.MacroPrefix + "DBUSER" + SM.MacroSuffix
-                    + ";Password=" + SM.MacroPrefix + "DBPASSWORD" + SM.MacroSuffix
-                    + ";Connection Timeout=" + SM.MacroPrefix + "DBTIMEOUT" + SM.MacroSuffix
+                r = "Data Source=" + macros.Prefix + "DBHOST" + macros.Suffix
+                    + ";Initial Catalog=" + macros.Prefix + "DATABASE" + macros.Suffix
+                    + ";User Id=" + macros.Prefix + "DBUSER" + macros.Suffix
+                    + ";Password=" + macros.Prefix + "DBPASSWORD" + macros.Suffix
+                    + ";Connection Timeout=" + macros.Prefix + "DBTIMEOUT" + macros.Suffix
                     + ";Encrypt=True; TrustServerCertificate=True;";
             }
             else if (type == SMDatabaseType.MySql)
             {
-                r = "Persist Security Info=False; Database=" + SM.MacroPrefix + "DATABASE" + SM.MacroSuffix
-                    + ";Data Source=" + SM.MacroPrefix + "DBHOST" + SM.MacroSuffix
-                    + ";Connect Timeout=" + SM.MacroPrefix + "DBTIMEOUT" + SM.MacroSuffix
-                    + ";User Id=" + SM.MacroPrefix + "DBUSER" + SM.MacroSuffix
-                    + ";Password=" + SM.MacroPrefix + "DBPASSWORD" + SM.MacroSuffix
+                r = "Persist Security Info=False; Database=" + macros.Prefix + "DATABASE" + macros.Suffix
+                    + ";Data Source=" + macros.Prefix + "DBHOST" + macros.Suffix
+                    + ";Connect Timeout=" + macros.Prefix + "DBTIMEOUT" + macros.Suffix
+                    + ";User Id=" + macros.Prefix + "DBUSER" + macros.Suffix
+                    + ";Password=" + macros.Prefix + "DBPASSWORD" + macros.Suffix
                     + ";";
             }
             else if (type == SMDatabaseType.Dbf)
             {
-                r = "Provider=Microsoft.Jet.OLEDB.4.0;Data Source=" + SM.MacroPrefix + "DBPATH" + SM.MacroSuffix
-                    + ";Extended Properties=dBASE IV;User ID=Admin;Password=" + SM.MacroPrefix + "DBPASSWORD" + SM.MacroSuffix
+                r = "Provider=Microsoft.Jet.OLEDB.4.0;Data Source=" + macros.Prefix + "DBPATH" + macros.Suffix
+                    + ";Extended Properties=dBASE IV;User ID=Admin;Password=" + macros.Prefix + "DBPASSWORD" + macros.Suffix
                     + ";";
             }
             if (r.Length>0)
             {
                 // replace macros
-                r = SM.ParseMacro(r.Trim(), SM.Macros());
+                macros.Set();
+                macros.Set(SM.User);
+                macros.Set(this);
+                r = macros.Parse(r.Trim());
                 // remove parameter without value
                 ls = SM.Split(r, ";", true);
                 r = "";
@@ -712,33 +716,6 @@ namespace SMCodeSystem
                 else return false;
             }
             else return false;
-        }
-
-        /// <summary>Returns dictionary with system and database macros.
-        /// DBHOST     = database host
-        /// DATABASE   = database name
-        /// DBPATH     = data path
-        /// DBUSER     = database user name
-        /// DBPASSWORD = database user password
-        /// MDBPATH    = access mdb database path
-        /// DBTIMEOUT  = database connection timeout
-        /// DBCMDTOUT  = database command timeout
-        /// </summary>
-        public SMDictionary Macros(bool _IncludeSystemMacros = true, SMDictionary _Macros = null)
-        {
-            string ext;
-            SM.Macros(_IncludeSystemMacros, _Macros);
-            _Macros.Set("dbhost", Host);
-            _Macros.Set("database", Database);
-            _Macros.Set("dbpath", Path);
-            _Macros.Set("dbuser", User);
-            _Macros.Set("dbpassword", Password);
-            ext = SM.FileExtension(Database).Trim();
-            if (ext.Length < 1) ext = "mdb";
-            _Macros.Set("mdbpath", SM.Combine(Path, Database, ext));
-            _Macros.Set("dbtimeout", ConnectionTimeout.ToString());
-            _Macros.Set("dbcmdtout", CommandTimeout.ToString());
-            return _Macros;
         }
 
         /// <summary>Close and reopen database connection with alias, .mdb or .dbf file specified. Returns true if succeed.</summary>

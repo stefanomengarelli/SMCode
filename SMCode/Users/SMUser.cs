@@ -268,21 +268,6 @@ namespace SMCodeSystem
             else return _IfNeutral;
         }
 
-        /// <summary>Get dictionary user macros.</summary>
-        public SMDictionary Macros(SMDictionary _Macros = null)
-        {
-            if (_Macros == null) _Macros = new SMDictionary(SM);
-            _Macros.Set("user", UserName);
-            _Macros.Set("userid", IdUser.ToString());
-            _Macros.Set("userfirstname", FirstName);
-            _Macros.Set("userlastname", LastName);
-            _Macros.Set("userbirthdate", SM.ToStr(BirthDate, false));
-            _Macros.Set("usersex", "" + Sex);
-            _Macros.Set("usertaxcode", TaxCode);
-            _Macros.Set("usertext", Text);
-            return _Macros;
-        }
-
         /// <summary>Return HASH code of user and password.</summary>
         public string Hash(string _User = null, string _Password=null)
         {
