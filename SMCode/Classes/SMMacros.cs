@@ -77,6 +77,13 @@ namespace SMCodeSystem
         /// <summary>Get or set macro field suffix.</summary>
         public string FieldSuffix { get; set; } = "";
 
+        /// <summary>Get or set ignore case flag.</summary>
+        public bool IgnoreCase 
+        {
+            get { return items.IgnoreCase; }
+            set { items.IgnoreCase = value; }
+        }
+
         /// <summary>Get or set macro max length (default 64).</summary>
         public int MaxLength { get; set; } = 64;
 
@@ -186,6 +193,18 @@ namespace SMCodeSystem
             return r;
         }
 
+        /// <summary>Add user item and sort collection.</summary>
+        public string Get(string _Macro)
+        {
+            return items.Get(_Macro);
+        }
+
+        /// <summary>Add user item and sort collection.</summary>
+        public object GetTag(string _Macro)
+        {
+            return items.GetTag(_Macro);
+        }
+
         /// <summary>Return true if value contains macros, false otherwise.</summary>
         public bool Has(string _Value)
         {
@@ -199,42 +218,21 @@ namespace SMCodeSystem
             return items.Set(_Macro, _Value, _Tag);
         }
 
-        /// <summary>Add user item and sort collection.</summary>
-        public string Get(string _Macro)
+        /// <summary>Add fields macros from dataset to collection.</summary>
+        public void Set(SMDataset _Dataset, bool _IncludeBlobMacros = false)
         {
-            return items.Get(_Macro);
-        }
-
-        /// <summary>Add user item and sort collection.</summary>
-        public object GetTag(string _Macro)
-        {
-            return items.GetTag(_Macro);
-        }
-
-        /// <summary>Replace value index macros with related values (eg. %%0%%, %%1%%).</summary>
-        public string ParseMacro(string _Value, string[] _Values)
-        {
-            int i = 0;
-            if (_Value != null)
+            int i;
+            if (_Dataset != null)
             {
-                if ((_Values != null) && (_Value.Length > MacroPrefix.Length))
+                for (i = 0; i < _Dataset.Columns.Count; i++)
                 {
-                    if (_Value.IndexOf(MacroPrefix) > -1)
-                    {
-                        while (i < _Values.Length)
-                        {
-                            _Value = Replace(_Value, MacroPrefix + i.ToString() + MacroSuffix, _Values[i], MacroIgnoreCase);
-                            i++;
-                        }
-                    }
+                    Set(_Dataset.Columns[i].ColumnName, _Dataset.FieldMacro(i, _IncludeBlobMacros));
                 }
-                return _Value;
             }
-            else return "";
         }
 
         /// <summary>Return value with macros replacement.</summary>
-        public string Parse(string _Value, SMDictionary _Macros = null, SMDataset _Dataset = null, string[] _Values = null, bool _IncludeBlobMacros = false)
+        public string Parse(string _Value, SMMacros _Macros = null, SMDataset _Dataset = null, string[] _Values = null, bool _IncludeBlobMacros = false)
         {
             int i, j, p = 0;
             string macro = "";
@@ -243,31 +241,25 @@ namespace SMCodeSystem
             i = 0;
             while (i > -1)
             {
-                i = FindMacro(_Value, ref macro, p);
+                i = Find(_Value, ref macro, p);
                 if ((i > -1) && (p < _Value.Length))
                 {
                     r.Append(_Value, p, i - p);
                     if ((macro.Length > 0)
-                        && (macro.Length <= MacroMaxLength)
+                        && (macro.Length <= MaxLength)
                         && (macro.IndexOf(' ') < 0)
                         && (macro.IndexOf('\t') < 0)
                         && (macro.IndexOf('\n') < 0)
                         && (macro.IndexOf('\r') < 0)
                         )
                     {
-                        if ((_Values != null) && IsDigits(macro))
-                        {
-                            j = ToInt(macro, -1);
-                            if ((j > -1) && (j < _Values.Length)) r.Append(_Values[j]);
-                            else r.Append(_Macros.Get(macro));
-                        }
-                        else r.Append(_Macros.Get(macro));
-                        p = i + MacroPrefix.Length + macro.Length + MacroSuffix.Length;
+                        r.Append(_Macros.Get(macro));
+                        p = i + Prefix.Length + macro.Length + Suffix.Length;
                     }
                     else
                     {
-                        r.Append(_Value, i, MacroPrefix.Length);
-                        p = i + MacroPrefix.Length;
+                        r.Append(_Value, i, Prefix.Length);
+                        p = i + Prefix.Length;
                     }
                 }
                 else r.Append(_Value, p, _Value.Length - p);
