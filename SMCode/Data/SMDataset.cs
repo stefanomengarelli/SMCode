@@ -1519,30 +1519,6 @@ namespace SMCodeSystem
             return r;
         }
 
-        /// <summary>Return macro string related to field value of current active record.</summary>
-        public string FieldMacro(string _FieldName)
-        {
-            return FieldMacro(ColumnIndex(_FieldName));
-        }
-
-        /// <summary>Return macro string related to field value of current active record.</summary>
-        public string FieldMacro(int _ColumnIndex, bool _IncludeBlobMacros = true)
-        {
-            Type ty;
-            if ((_ColumnIndex > -1) && (_ColumnIndex < Columns.Count))
-            {
-                ty = Columns[_ColumnIndex].DataType;
-                if (SMDataType.IsText(ty)) return FieldStr(_ColumnIndex);
-                else if (SMDataType.IsInteger(ty)) return FieldInt(_ColumnIndex).ToString();
-                else if (SMDataType.IsNumeric(ty)) return FieldDouble(_ColumnIndex).ToString("###############0.############");
-                else if (SMDataType.IsDate(ty)) return SM.ToStr(FieldDateTime(_ColumnIndex), SM.MacroDateFormat);
-                else if (SMDataType.IsBoolean(ty)) return SM.ToBool(FieldBool(_ColumnIndex));
-                else if (_IncludeBlobMacros && SMDataType.IsBlob(ty)) return SM.Base64EncodeBytes(FieldBlob(_ColumnIndex));
-                else return FieldStr(_ColumnIndex);
-            }
-            else return "";
-        }
-
         #endregion
 
         /* */

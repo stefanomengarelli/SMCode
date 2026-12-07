@@ -155,6 +155,47 @@ namespace SMCodeSystem
             return this;
         }
 
+        /// <summary>Extract macros from value and remove them from collection.</summary>
+        public SMMacros Extract(string _Values)
+        {
+            string macro = "?";
+            while (macro.Length > 0)
+            {
+                Find(_Values, ref macro);
+                if (Find(macro) < 0) items.Add(macro, "");
+            }
+            return this;
+        }
+
+        /// <summary>Return macro string related to field value of current active record.</summary>
+        public string Field(SMDataset _Dataset, string _FieldName)
+        {
+            if (_Dataset == null) return "";
+            else return Field(_Dataset, _Dataset.ColumnIndex(_FieldName));
+        }
+
+        /// <summary>Return macro string related to field value of current active record.</summary>
+        public string Field(SMDataset _Dataset, int _ColumnIndex, bool _IncludeBlobMacros = true)
+        {
+            Type ty;
+            if ((_Dataset != null) && (_ColumnIndex > -1) && (_ColumnIndex < _Dataset.Columns.Count))
+            {
+                if (_Dataset.DataReady())
+                {
+                    ty = _Dataset.Columns[_ColumnIndex].DataType;
+                    if (SMDataType.IsText(ty)) return _Dataset.FieldStr(_ColumnIndex);
+                    else if (SMDataType.IsInteger(ty)) return _Dataset.FieldInt(_ColumnIndex).ToString();
+                    else if (SMDataType.IsNumeric(ty)) return _Dataset.FieldDouble(_ColumnIndex).ToString("###############0.############");
+                    else if (SMDataType.IsDate(ty)) return SM.ToStr(_Dataset.FieldDateTime(_ColumnIndex), DateFormat);
+                    else if (SMDataType.IsBoolean(ty)) return SM.ToBool(_Dataset.FieldBool(_ColumnIndex));
+                    else if (_IncludeBlobMacros && SMDataType.IsBlob(ty)) return SM.Base64EncodeBytes(_Dataset.FieldBlob(_ColumnIndex));
+                    else return _Dataset.FieldStr(_ColumnIndex);
+                }
+                else return "";
+            }
+            else return "";
+        }
+
         /// <summary>Find first user with passed username.
         /// Return item index or -1 if not found.</summary>
         public int Find(string _Macro)
@@ -283,7 +324,7 @@ namespace SMCodeSystem
             {
                 for (i = 0; i < _Dataset.Columns.Count; i++)
                 {
-                    Set(_Dataset.Columns[i].ColumnName, _Dataset.FieldMacro(i, _IncludeBlobMacros));
+                    Set(_Dataset.Columns[i].ColumnName, Field(_Dataset, i, _IncludeBlobMacros));
                 }
             }
             return this;

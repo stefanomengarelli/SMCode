@@ -723,6 +723,8 @@ namespace SMCodeSystem
         {
             bool r = true;
             string fileName, connStr, tpl;
+            SMMacros macros = new SMMacros(SM, true);
+            macros.Set(this);
             Close();
             if (_Password != "") password = _Password;
             if (_Alias.Trim().Length > 0)
@@ -755,7 +757,7 @@ namespace SMCodeSystem
                         }
                         else if (type == SMDatabaseType.Dbf)
                         {
-                            fileName = SM.Combine(SM.ParseMacro(path, SM.Macros()), database, SM.Iif(database.ToLower().EndsWith(".dbf"), "", "dbf"));
+                            fileName = SM.Combine(macros.Parse(path), database, SM.Iif(database.ToLower().EndsWith(".dbf"), "", "dbf"));
                             if (SM.FileExists(fileName))
                             {
                                 connectionOleDB = new OleDbConnection(connStr);
@@ -764,7 +766,7 @@ namespace SMCodeSystem
                         }
                         else
                         {
-                            fileName = SM.ParseMacro(SM.MacroPrefix + "MDBPATH" + SM.MacroSuffix, SM.Macros());
+                            fileName = macros.Get("MDBPATH");
                             if (!SM.ClientMode && SM.FolderExists(SM.FilePath(fileName)))
                             {
                                 if (!SM.FileExists(fileName))
