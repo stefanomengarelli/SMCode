@@ -158,11 +158,16 @@ namespace SMCodeSystem
         /// <summary>Extract macros from value and remove them from collection.</summary>
         public SMMacros Extract(string _Values)
         {
+            int i = 0;
             string macro = "?";
             while (macro.Length > 0)
             {
-                Find(_Values, ref macro);
-                if (Find(macro) < 0) items.Add(macro, "");
+                i = Find(_Values, ref macro, i);
+                if ((i > -1) && Validate(macro))
+                {
+                    if (Find(macro) < 0) items.Add(macro, "");
+                }
+                i += Prefix.Length + macro.Length + Suffix.Length;
             }
             return this;
         }
@@ -370,15 +375,9 @@ namespace SMCodeSystem
                 if ((i > -1) && (p < _Value.Length))
                 {
                     r.Append(_Value, p, i - p);
-                    if ((macro.Length > 0)
-                        && (macro.Length <= MaxLength)
-                        && (macro.IndexOf(' ') < 0)
-                        && (macro.IndexOf('\t') < 0)
-                        && (macro.IndexOf('\n') < 0)
-                        && (macro.IndexOf('\r') < 0)
-                        )
+                    if (Validate(macro))
                     {
-                        r.Append(_Macros.Get(macro));
+                        r.Append(Get(macro));
                         p = i + Prefix.Length + macro.Length + Suffix.Length;
                     }
                     else
@@ -391,6 +390,19 @@ namespace SMCodeSystem
             }
             // return value
             return r.ToString();
+        }
+
+        /// <summary>Return true if macro is valid, false otherwise. Valid macro is not null,
+        /// has length between 1 and MaxLength, and does not contain spaces or line breaks.</summary>
+        public bool Validate(string _Macro)
+        {
+            if (_Macro == null) return false;
+            else if ((_Macro.Length < 1) || (_Macro.Length > MaxLength)) return false;
+            else if (_Macro.IndexOf(' ') > -1) return false;
+            else if (_Macro.IndexOf('\t') > -1) return false;
+            else if (_Macro.IndexOf('\n') > -1) return false;
+            else if (_Macro.IndexOf('\r') > -1) return false;
+            else return true;
         }
 
         #endregion
