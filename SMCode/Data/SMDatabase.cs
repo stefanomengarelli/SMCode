@@ -660,8 +660,6 @@ namespace SMCodeSystem
             if (r.Length>0)
             {
                 // replace macros
-                macros.Set();
-                macros.Set(SM.User);
                 macros.Set(this);
                 r = macros.Parse(r.Trim());
                 // remove parameter without value
@@ -723,7 +721,7 @@ namespace SMCodeSystem
         {
             bool r = true;
             string fileName, connStr, tpl;
-            SMMacros macros = new SMMacros(SM, true);
+            SMMacros macros = new SMMacros(SM);
             macros.Set(this);
             Close();
             if (_Password != "") password = _Password;

@@ -427,7 +427,7 @@ namespace SMCodeSystem
             }
             if (_Values != null)
             {
-                macros = new SMMacros(this);
+                macros = new SMMacros(this, false);
                 macros.Set(_Values);
                 rslt = macros.Parse(rslt);
             }
