@@ -107,7 +107,7 @@ namespace SMCodeSystem
          */
 
         /// <summary>Class constructor.</summary>
-        public SMMacros(SMCode _SM = null, bool _IncludeSystemMacros = false, SMMacros _Macros = null, string[] _Values = null, SMDataset _Dataset = null, bool _IncludeBlobMacros = false)
+        public SMMacros(SMCode _SM = null, bool _IncludeSystemMacros = true, SMMacros _Macros = null, string[] _Values = null, SMDataset _Dataset = null, bool _IncludeBlobMacros = false)
         {
             SM = SMCode.CurrentOrNew(_SM);
             InitializeInstance();
