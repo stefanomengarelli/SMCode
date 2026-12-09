@@ -15,7 +15,6 @@
  */
 
 using System;
-using System.Security.Policy;
 using System.Text;
 
 namespace SMCodeSystem
