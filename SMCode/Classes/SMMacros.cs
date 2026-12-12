@@ -358,7 +358,7 @@ namespace SMCodeSystem
         /// <summary>Return value with macros replacement.</summary>
         public string Parse(string _Value, bool _IncludeSystemMacros = false, SMMacros _Macros = null, string[] _Values = null, SMDataset _Dataset = null, bool _IncludeBlobMacros = false)
         {
-            int i, j, p = 0;
+            int i, p = 0;
             string macro = "";
             StringBuilder r = new StringBuilder();
             // add parameters if not null
