@@ -1,7 +1,7 @@
 /*  ===========================================================================
  *  
  *  File:       SMMacros.cs
- *  Version:    2.5.0
+ *  Version:    2.5.1
  *  Date:       December 2026
  *  Author:     Stefano Mengarelli  
  *  E-mail:     info@stefanomengarelli.it
@@ -71,6 +71,9 @@ namespace SMCodeSystem
 
         /// <summary>Get or set macro date format.</summary>
         public string DateFormat { get; set; } = "yyyy-MM-dd";
+
+        /// <summary>Return macros dictionary.</summary>
+        public SMDictionary Dictionary { get { return items; } }
 
         /// <summary>Get or set macro field prefix.</summary>
         public string FieldPrefix { get; set; } = "";
@@ -321,7 +324,7 @@ namespace SMCodeSystem
         }
 
         /// <summary>Add fields macros from dataset to collection.</summary>
-        public SMMacros Set(SMDataset _Dataset, bool _IncludeBlobMacros = false)
+        public SMMacros Set(SMDataset _Dataset, bool _IncludeBlobMacros = false, bool _IncludeRecordInfo = false)
         {
             int i;
             if (_Dataset != null)
@@ -329,6 +332,12 @@ namespace SMCodeSystem
                 for (i = 0; i < _Dataset.Columns.Count; i++)
                 {
                     Set(_Dataset.Columns[i].ColumnName, Field(_Dataset, i, _IncludeBlobMacros));
+                }
+                if (_IncludeRecordInfo)
+                {
+                    Set("recordkey", SM.Base64Encode(_Dataset.PrimaryKeyValue));
+                    Set("recordindex", _Dataset.RecordIndex.ToString());
+                    Set("recordnumber", (_Dataset.RecordIndex + 1).ToString());
                 }
             }
             return this;
@@ -338,6 +347,13 @@ namespace SMCodeSystem
         public SMMacros Set(SMMacros _Macros)
         {
             if (_Macros != null) items.Merge(_Macros.items);
+            return this;
+        }
+
+        /// <summary>Merge macros from a dictionary.</summary>
+        public SMMacros Set(SMDictionary _Dictionary)
+        {
+            if (_Dictionary != null) items.Merge(_Dictionary);
             return this;
         }
 
