@@ -1,6 +1,10 @@
 SMCode - HISTORY
 ================
 
+2.5.1 dated 17-12-2026
+----------------------
+-
+
 2.5.0 dated 04-12-2026
 ----------------------
 - added SMMacros class for macros resolution;
