@@ -1,8 +1,8 @@
 /*  ===========================================================================
  *  
  *  File:       SMDictionaryItem.cs
- *  Version:    2.0.331
- *  Date:       Apr 2026
+ *  Version:    2.5.1
+ *  Date:       Dec 2026
  *  Author:     Stefano Mengarelli  
  *  E-mail:     info@stefanomengarelli.it
  *  
@@ -27,6 +27,20 @@ namespace SMCodeSystem
 
         /* */
 
+        #region Declarations
+
+        /*  ===================================================================
+         *  Declarations
+         *  ===================================================================
+         */
+
+        /// <summary>Item key used for dictionary search and comparison.</summary>
+        private string key = "";
+
+        #endregion
+
+        /* */
+
         #region Properties
 
         /*  ===================================================================
@@ -35,7 +49,15 @@ namespace SMCodeSystem
          */
 
         /// <summary>Get or set item key.</summary>
-        public string Key { get; set; }
+        public string Key
+        {
+            get { return key; }
+            set
+            {
+                if (value != null) key = value;
+                else key = "";
+            }
+        }
 
         /// <summary>Get or set item value.</summary>
         public string Value { get; set; }

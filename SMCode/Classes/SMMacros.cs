@@ -15,6 +15,7 @@
  */
 
 using System;
+using System.Runtime.InteropServices;
 using System.Text;
 
 namespace SMCodeSystem
@@ -335,7 +336,7 @@ namespace SMCodeSystem
                 }
                 if (_IncludeRecordInfo)
                 {
-                    Set("recordkey", SM.Base64Encode(_Dataset.PrimaryKeyValue));
+                    Set("recordid", SM.Base64Encode(_Dataset.PrimaryKeyValue));
                     Set("recordindex", _Dataset.RecordIndex.ToString());
                     Set("recordnumber", (_Dataset.RecordIndex + 1).ToString());
                 }
@@ -357,17 +358,34 @@ namespace SMCodeSystem
             return this;
         }
 
-        /// <summary>Add number indexed macros for values array.</summary>
-        public SMMacros Set(string[] _Values)
+        /// <summary>Merge number indexed macros for values array or key-value pair if specified.</summary>
+        public SMMacros Set(string[] _Values, bool _KeyValuesPair = false)
         {
             int i;
             if (_Values != null)
             {
-                for (i = 0; i < _Values.Length; i++)
+                if (_KeyValuesPair)
                 {
-                    Set(i.ToString(), _Values[i]);
+                    for (i = 0; i < _Values.Length - 1; i += 2)
+                    {
+                        if (i + 1 < _Values.Length) Set(_Values[i], _Values[i + 1]);
+                    }
+                }
+                else
+                {
+                    for (i = 0; i < _Values.Length; i++)
+                    {
+                        Set(i.ToString(), _Values[i]);
+                    }
                 }
             }
+            return this;
+        }
+
+        /// <summary>Merge parameters macros from a string.</summary>
+        public SMMacros Set(string _Parameters)
+        {
+            items.FromParameters(_Parameters);
             return this;
         }
 
