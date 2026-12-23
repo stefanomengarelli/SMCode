@@ -1,6 +1,10 @@
 SMCode - HISTORY
 ================
 
+2.5.2 dated 23-12-2026
+----------------------
+- downgrade Nuget packages for .NET 8.0 compatibility issues;
+
 2.5.1 dated 17-12-2026
 ----------------------
 - SMDictionary Set() method fix for key type conversion;
