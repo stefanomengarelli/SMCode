@@ -1,8 +1,8 @@
 /*  ===========================================================================
  *  
  *  File:       SMIni.cs
- *  Version:    2.4.4.0
- *  Date:       November 2026
+ *  Version:    2.5.3
+ *  Date:       December 2026
  *  Author:     Stefano Mengarelli  
  *  E-mail:     info@stefanomengarelli.it
  *  
@@ -167,13 +167,14 @@ namespace SMCodeSystem
             return r;
         }
 
-        /// <summary>Get INI file values and content from string.</summary>
-        public void FromString(string _String)
+        /// <summary>Get INI file values and content from text string. Return true if successful.</summary>
+        public bool FromString(string _Text)
         {
-            if (!SM.Empty(Password)) _String = SM.FromHexMask(_String, Password);
-            else if (SM.IsHexMask(_String)) _String = "";
-            SM.ToLines(_String, false, false, null, Lines, false);
+            if (!SM.Empty(Password)) _Text = SM.FromHexMask(_Text, Password);
+            else if (SM.IsHexMask(_Text)) _Text = "";
+            SM.ToLines(_Text, false, false, null, Lines, false);
             Changed = true;
+            return Lines.Count > 0;
         }
 
         /// <summary>Load INI file values and content from file. A password for decoding 

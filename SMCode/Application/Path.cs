@@ -1,12 +1,12 @@
 /*  ===========================================================================
  *  
  *  File:       Path.cs
- *  Version:    2.0.262
- *  Date:       May 2025
+ *  Version:    2.5.3
+ *  Date:       December 2026
  *  Author:     Stefano Mengarelli  
  *  E-mail:     info@stefanomengarelli.it
  *  
- *  Copyright (C) 2010-2025 by Stefano Mengarelli - All rights reserved - Use, 
+ *  Copyright (C) 2010-2026 by Stefano Mengarelli - All rights reserved - Use, 
  *  permission and restrictions under license.
  *
  *  SMCode application class: path.
@@ -422,7 +422,7 @@ namespace SMCodeSystem
         public string RealPath(string _FilePath, char _TrailingChar = '\0', string _DefaultPath = null)
         {
             if (_TrailingChar == '\0') _TrailingChar = TrailingChar;
-            _FilePath = TrailingChars(_FilePath.Trim(), _TrailingChar);
+            _FilePath = TrailingChars(ToStr(_FilePath).Trim(), _TrailingChar);
             if (_FilePath.Length > 0)
             {
                 if ((_FilePath[0] == _TrailingChar) // Root path assumed
