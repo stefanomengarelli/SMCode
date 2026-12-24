@@ -1,6 +1,10 @@
 SMCode - HISTORY
 ================
 
+2.5.3 dated 24-12-2026
+----------------------
+- on SMMacros class SM variable is now public readonly;
+
 2.5.2 dated 23-12-2026
 ----------------------
 - downgrade Nuget packages for .NET 8.0 compatibility issues;

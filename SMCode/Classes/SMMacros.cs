@@ -37,7 +37,7 @@ namespace SMCodeSystem
          */
 
         /// <summary>SM session instance.</summary>
-        private readonly SMCode SM = null;
+        public readonly SMCode SM = null;
 
         /// <summary>Items collection.</summary>
         private SMDictionary items = null;
