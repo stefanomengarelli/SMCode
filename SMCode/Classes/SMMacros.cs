@@ -1,7 +1,7 @@
 /*  ===========================================================================
  *  
  *  File:       SMMacros.cs
- *  Version:    2.5.1
+ *  Version:    2.5.3
  *  Date:       December 2026
  *  Author:     Stefano Mengarelli  
  *  E-mail:     info@stefanomengarelli.it
@@ -15,7 +15,6 @@
  */
 
 using System;
-using System.Runtime.InteropServices;
 using System.Text;
 
 namespace SMCodeSystem
