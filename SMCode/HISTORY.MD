@@ -4,7 +4,6 @@ SMCode - HISTORY
 2.5.3 dated 24-12-2026
 ----------------------
 - on SMMacros class SM variable is now public readonly;
-- added color palette management methods to SMDeskSystem class;
 
 2.5.2 dated 23-12-2026
 ----------------------
